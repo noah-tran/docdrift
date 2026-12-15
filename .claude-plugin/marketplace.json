@@ -1,0 +1,36 @@
+{
+  "name": "docdrift",
+  "owner": {
+    "name": "noah-tran",
+    "url": "https://github.com/noah-tran"
+  },
+  "metadata": {
+    "description": "Zero-Bloat Cross-Document Contradiction Detector for Product Docs",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "docdrift",
+      "source": "./",
+      "description": "Catch silent contradictions across PRDs, Pricing, FAQs, Onboarding, and Terms before customers do. 0 background tokens, local Markdown/DOCX/HTML + SQLite FTS5.",
+      "version": "1.0.0",
+      "author": {
+        "name": "noah-tran",
+        "url": "https://github.com/noah-tran"
+      },
+      "homepage": "https://github.com/noah-tran/docdrift",
+      "repository": "https://github.com/noah-tran/docdrift",
+      "license": "MIT",
+      "keywords": [
+        "claude-plugin",
+        "claude-code",
+        "mcp-server",
+        "product-management",
+        "doc-drift",
+        "contradiction-detector",
+        "local-first",
+        "sqlite-fts5"
+      ]
+    }
+  ]
+}

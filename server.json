@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.noah-tran/docdrift",
+  "title": "DocDrift — Cross-Document Contradiction Detector",
+  "description": "Local-first cross-document fact & contradiction detector for product docs (PRD, Pricing, FAQ, Onboarding, Terms). 0 background tokens, Markdown/DOCX/HTML + SQLite FTS5.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/noah-tran/docdrift",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "docdrift-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DOCDRIFT_DOCS_PATH",
+          "description": "Default local directory containing product documents to scan (can also be passed per tool call)",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

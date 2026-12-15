@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-label="DocDrift 10-second cross-document contradiction scan demo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#131a24"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+      .title { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 12.5px; font-weight: 600; fill: #8b949e; }
+      .prompt { fill: #58a6ff; font-weight: 700; }
+      .cmd { fill: #e6edf3; font-weight: 600; }
+      .badge { fill: #f0883e; font-weight: 700; }
+      .high { fill: #ff7b72; font-weight: 700; }
+      .med { fill: #d29922; font-weight: 700; }
+      .ok { fill: #3fb950; font-weight: 600; }
+      .dim { fill: #8b949e; }
+      .text { fill: #c9d1d9; }
+      .val { fill: #f0f6fc; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="860" height="440" rx="12" fill="url(#bg)" stroke="#30363d" stroke-width="1.5"/>
+
+  <!-- Window chrome -->
+  <rect width="860" height="36" rx="12" fill="#161b22"/>
+  <rect y="24" width="860" height="12" fill="#161b22"/>
+  <line x1="0" y1="36" x2="860" y2="36" stroke="#30363d" stroke-width="1"/>
+  <circle cx="20" cy="18" r="5.5" fill="#ff5f56"/>
+  <circle cx="38" cy="18" r="5.5" fill="#ffbd2e"/>
+  <circle cx="56" cy="18" r="5.5" fill="#27c93f"/>
+  <text x="430" y="22" text-anchor="middle" class="title">claude · docdrift-mcp (local SQLite FTS5 · 0 background tokens)</text>
+
+  <!-- Terminal body -->
+  <text x="24" y="68" class="mono"><tspan class="prompt">&gt;</tspan> <tspan class="cmd">/docdrift:scan ./examples/docs</tspan></text>
+
+  <text x="24" y="102" class="mono badge">⚡ DOCDRIFT SCAN · 8 Contradictions (6 HIGH · 2 MEDIUM)</text>
+
+  <text x="24" y="132" class="mono high">HIGH · Free Trial Duration (DRIFT-001)</text>
+  <text x="36" y="152" class="mono"><tspan class="ok">✓ Canonical:</tspan> <tspan class="text">pricing.md:3</tspan> <tspan class="dim">→</tspan> <tspan class="val">7 days</tspan></text>
+  <text x="36" y="170" class="mono"><tspan class="high">✗ Drift:</tspan>     <tspan class="text">faq.md:6</tspan> <tspan class="dim">→</tspan> <tspan class="val">14 days</tspan>   <tspan class="dim">|</tspan>   <tspan class="text">onboarding-email.md:7</tspan> <tspan class="dim">→</tspan> <tspan class="val">14 days (2 weeks)</tspan></text>
+
+  <text x="24" y="202" class="mono high">HIGH · Pro Plan Pricing (monthly) (DRIFT-003)</text>
+  <text x="36" y="222" class="mono"><tspan class="ok">✓ Canonical:</tspan> <tspan class="text">pricing.md:11</tspan> <tspan class="dim">→</tspan> <tspan class="val">$49/user/mo</tspan>   <tspan class="dim">|</tspan>   <tspan class="high">✗ Drift:</tspan> <tspan class="text">faq.md:9</tspan> <tspan class="dim">→</tspan> <tspan class="val">$39/user/mo</tspan></text>
+
+  <text x="24" y="254" class="mono high">HIGH · SSO / SAML Availability (DRIFT-005)</text>
+  <text x="36" y="274" class="mono"><tspan class="ok">✓ Canonical:</tspan> <tspan class="text">pricing.md:18</tspan> <tspan class="dim">→</tspan> <tspan class="val">Enterprise</tspan>   <tspan class="dim">|</tspan>   <tspan class="high">✗ Drift:</tspan> <tspan class="text">prd-q2-enterprise.md:7</tspan> <tspan class="dim">→</tspan> <tspan class="val">Enterprise &amp; Pro</tspan></text>
+
+  <text x="24" y="306" class="mono high">HIGH · Refund Policy Window (DRIFT-004)</text>
+  <text x="36" y="326" class="mono"><tspan class="ok">✓ Canonical:</tspan> <tspan class="text">terms-of-service.md:7</tspan> <tspan class="dim">→</tspan> <tspan class="val">14-day refund</tspan>   <tspan class="dim">|</tspan>   <tspan class="high">✗ Drift:</tspan> <tspan class="text">faq.md:12</tspan> <tspan class="dim">→</tspan> <tspan class="val">30-day refund</tspan></text>
+
+  <text x="24" y="358" class="mono med">MEDIUM · Pro Plan Seat Limit · Audit Log Retention · Max File Upload</text>
+  <text x="36" y="378" class="mono dim">pricing.md (10 seats · 90d logs · 50 MB) vs onboarding-email.md (5 seats) &amp; faq.md (30d logs · 25 MB)</text>
+
+  <line x1="24" y1="398" x2="836" y2="398" stroke="#30363d" stroke-width="1"/>
+  <text x="24" y="420" class="mono dim">Scanned 5 docs (MD/DOCX/HTML) · 20 facts indexed · 4.2ms · 0 background tokens · Local SQLite FTS5</text>
+</svg>

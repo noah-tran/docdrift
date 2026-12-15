@@ -1,0 +1,8 @@
+node_modules/
+mcp-server/dist/
+.docdrift/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+Thumbs.db

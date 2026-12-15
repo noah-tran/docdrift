@@ -1,0 +1,28 @@
+{
+  "name": "docdrift",
+  "version": "1.0.0",
+  "description": "Catch silent contradictions across PRDs, Pricing, FAQs, Onboarding, and Terms before customers do. 0 background tokens, local Markdown/DOCX/HTML + SQLite FTS5.",
+  "author": {
+    "name": "noah-tran",
+    "url": "https://github.com/noah-tran"
+  },
+  "homepage": "https://github.com/noah-tran/docdrift",
+  "repository": "https://github.com/noah-tran/docdrift",
+  "license": "MIT",
+  "keywords": [
+    "claude-plugin",
+    "claude-code",
+    "mcp-server",
+    "product-management",
+    "doc-drift",
+    "contradiction-detector",
+    "local-first",
+    "sqlite-fts5"
+  ],
+  "mcpServers": {
+    "docdrift": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-server/dist/index.js"]
+    }
+  }
+}
