@@ -147,3 +147,11 @@ To override this for your workspace, add a `.docdrift.json` file in your docs ro
 ## License
 
 MIT © [noah-tran](https://github.com/noah-tran)
+
+## MCP Directory
+
+Try DocDrift's tools, inspect its quality score, or test it online with MCP Inspector via its [Glama MCP Server listing](https://glama.ai/mcp/servers/@noah-tran/docdrift):
+
+<a href="https://glama.ai/mcp/servers/@noah-tran/docdrift">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@noah-tran/docdrift/badge" alt="DocDrift MCP server" />
+</a>
