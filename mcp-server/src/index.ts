@@ -18,12 +18,12 @@ function resolveDocsRoot(rootPath?: string): string {
 
 const server = new McpServer({
   name: "docdrift",
-  version: "1.0.0",
+  version: "1.1.0",
 });
 
 server.tool(
   "scan_docs",
-  "Scan a local folder of product documents (.md, .mdx, .txt, .docx, .html), index facts into SQLite FTS5, and detect cross-document contradictions (pricing, trial duration, seat limits, SLA, refund/payment terms, feature tier gating, quotas).",
+  "Scan a local folder of product documents (.md, .mdx, .txt, .docx, .pdf, .html), index facts into SQLite FTS5, and detect cross-document contradictions (pricing, trial duration, seat limits, SLA, refund/payment terms, feature tier gating, quotas).",
   {
     root_path: z
       .string()
@@ -42,7 +42,7 @@ server.tool(
     const root = resolveDocsRoot(root_path);
     const store = new DocDriftStore(root);
     try {
-      const summary = store.scan({ force, authorityOrder: authority_order });
+      const summary = await store.scan({ force, authorityOrder: authority_order });
       return {
         content: [
           {
@@ -85,7 +85,7 @@ server.tool(
     const root = resolveDocsRoot(root_path);
     const store = new DocDriftStore(root);
     try {
-      store.scan();
+      await store.scan();
       const contradictions = store.getContradictions({
         severity,
         category,
@@ -132,7 +132,7 @@ server.tool(
         : resolveDocsRoot(undefined);
     const store = new DocDriftStore(root);
     try {
-      const result = store.checkDoc(file_path);
+      const result = await store.checkDoc(file_path);
       return {
         content: [
           {
@@ -175,7 +175,7 @@ server.tool(
     const root = resolveDocsRoot(root_path);
     const store = new DocDriftStore(root);
     try {
-      store.scan();
+      await store.scan();
       const hits = store.searchFacts(queries, { category, limit });
       return {
         content: [
@@ -211,7 +211,7 @@ server.tool(
     const root = resolveDocsRoot(root_path);
     const store = new DocDriftStore(root);
     try {
-      store.scan();
+      await store.scan();
       const docs = store.listDocs();
       return {
         content: [

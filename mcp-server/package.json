@@ -1,7 +1,7 @@
 {
   "name": "docdrift-mcp",
-  "version": "1.0.0",
-  "description": "Zero-bloat cross-document fact & contradiction detector MCP server for product docs (Markdown, DOCX, HTML + SQLite FTS5)",
+  "version": "1.1.0",
+  "description": "Zero-bloat cross-document fact & contradiction detector MCP server for product docs (Markdown, DOCX, PDF, HTML + SQLite FTS5)",
   "mcpName": "io.github.noah-tran/docdrift",
   "type": "module",
   "main": "dist/index.js",
@@ -40,6 +40,7 @@
     "@modelcontextprotocol/sdk": "^1.12.1",
     "better-sqlite3": "^11.10.0",
     "fflate": "^0.8.2",
+    "unpdf": "^3.1.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {

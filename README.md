@@ -1,7 +1,7 @@
 # DocDrift — Cross-Document Contradiction Detector for Product Docs
 
 > **Catch silent contradictions across PRDs, Pricing, FAQs, Onboarding, and Terms before customers do.**
-> **0 background tokens · Local Markdown, DOCX & HTML + SQLite FTS5 · Deterministic Fact Engine.**
+> **0 background tokens · Local Markdown, DOCX, PDF & HTML + SQLite FTS5 · Deterministic Fact Engine.**
 
 <p align="center">
   <img src="./assets/demo.svg" alt="DocDrift 10-second cross-document contradiction scan demo" width="100%" />
@@ -40,7 +40,7 @@ Most "doc drift" tools only check code diffs against READMEs, and generic AI mem
 | :--- | :--- | :--- | :--- |
 | **Idle / background tokens** | Massive context burn | High (watchers/embeddings) | **0 tokens (100% pull-only)** |
 | **Unit normalization** | Misses `"2-week"` vs `"7-day"` | Fuzzy similarity only | **Deterministic (`2 weeks = 14d` vs `7d`)** |
-| **File formats** | Copy-paste | Mostly Markdown only | **`.md`, `.mdx`, `.txt`, `.docx`, `.html`** |
+| **File formats** | Copy-paste | Mostly Markdown only | **`.md`, `.mdx`, `.txt`, `.docx`, `.pdf`, `.html`** |
 | **Infrastructure** | None | Vector DB / Docker / API keys | **1 local SQLite FTS5 file** |
 | **Exact citations** | Hallucinates line numbers | Chunk-level guesswork | **Exact `file:line` + verbatim quote** |
 
@@ -121,7 +121,7 @@ Test DocDrift immediately on the 5 realistic SaaS docs bundled in [`examples/doc
 
 | Command | MCP Tool(s) | What it does |
 | :--- | :--- | :--- |
-| `/docdrift:scan [folder]` | `scan_docs` | Incrementally indexes `.md`/`.docx`/`.html`/`.txt` into SQLite FTS5 and returns all cross-document contradictions ranked by severity. |
+| `/docdrift:scan [folder]` | `scan_docs` | Incrementally indexes `.md`/`.docx`/`.pdf`/`.html`/`.txt` into SQLite FTS5 and returns all cross-document contradictions ranked by severity. |
 | `/docdrift:check <file>` | `check_doc` | Pre-publish drift check for 1 changed document; lists exact conflicts and every other doc that must be updated. |
 | `/docdrift:verify "<topic>"` | `search_facts` | Uses Host-LLM query expansion (4–6 synonyms) over SQLite FTS5 to compare how every doc describes a rule or policy. |
 | — | `get_contradictions`, `list_docs` | Filter contradictions by severity/category/file or inspect indexed docs and authority ranks. |

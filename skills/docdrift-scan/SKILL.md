@@ -1,6 +1,6 @@
 ---
 name: scan
-description: Scan a local folder of product documents (PRD, Pricing, FAQ, Onboarding, Terms — .md, .docx, .html, .txt) and surface cross-document fact contradictions in milliseconds with 0 background tokens.
+description: Scan a local folder of product documents (PRD, Pricing, FAQ, Onboarding, Terms — .md, .docx, .pdf, .html, .txt) and surface cross-document fact contradictions in milliseconds with 0 background tokens.
 ---
 
 # /docdrift:scan — Cross-Document Contradiction Scan

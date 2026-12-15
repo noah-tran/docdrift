@@ -137,7 +137,7 @@ export class DocDriftStore {
     this.db.close();
   }
 
-  public scan(options?: { force?: boolean; authorityOrder?: string[] }): ScanSummary {
+  public async scan(options?: { force?: boolean; authorityOrder?: string[] }): Promise<ScanSummary> {
     const start = performance.now();
     const config = loadConfig(this.rootPath);
     if (options?.authorityOrder && options.authorityOrder.length > 0) {
@@ -157,8 +157,33 @@ export class DocDriftStore {
     const existingMap = new Map(existingRows.map((r) => [r.file_path, r]));
     const currentRelPaths = new Set<string>();
 
-    let docsScanned = 0;
     let docsSkippedUnchanged = 0;
+    const toUpsert: Array<{ parsed: Awaited<ReturnType<typeof parseDocument>>; facts: ReturnType<typeof extractFactsFromDoc> }> = [];
+
+    for (const absPath of files) {
+      const relPath =
+        path.resolve(this.rootPath) === path.resolve(absPath)
+          ? path.basename(absPath)
+          : path.relative(this.rootPath, absPath).replace(/\\/g, "/");
+      currentRelPaths.add(relPath);
+
+      const stat = fs.statSync(absPath);
+      const existing = existingMap.get(relPath);
+      if (
+        !options?.force &&
+        existing &&
+        Math.abs(existing.mtime_ms - stat.mtimeMs) < 1 &&
+        existing.size_bytes === stat.size &&
+        !options?.authorityOrder
+      ) {
+        docsSkippedUnchanged++;
+        continue;
+      }
+
+      const parsed = await parseDocument(this.rootPath, absPath, config);
+      const facts = extractFactsFromDoc(parsed);
+      toUpsert.push({ parsed, facts });
+    }
 
     const deleteDocStmt = this.db.prepare("DELETE FROM docs WHERE file_path = ?");
     const insertDocStmt = this.db.prepare(`
@@ -175,29 +200,7 @@ export class DocDriftStore {
     `);
 
     const upsertTransaction = this.db.transaction(() => {
-      for (const absPath of files) {
-        const relPath =
-          path.resolve(this.rootPath) === path.resolve(absPath)
-            ? path.basename(absPath)
-            : path.relative(this.rootPath, absPath).replace(/\\/g, "/");
-        currentRelPaths.add(relPath);
-
-        const stat = fs.statSync(absPath);
-        const existing = existingMap.get(relPath);
-        if (
-          !options?.force &&
-          existing &&
-          Math.abs(existing.mtime_ms - stat.mtimeMs) < 1 &&
-          existing.size_bytes === stat.size &&
-          !options?.authorityOrder
-        ) {
-          docsSkippedUnchanged++;
-          continue;
-        }
-
-        const parsed = parseDocument(this.rootPath, absPath, config);
-        const facts = extractFactsFromDoc(parsed);
-
+      for (const { parsed, facts } of toUpsert) {
         deleteDocStmt.run(parsed.filePath);
         insertDocStmt.run(
           parsed.filePath,
@@ -228,8 +231,6 @@ export class DocDriftStore {
             insertPassageStmt.run(parsed.filePath, line.line, line.section, line.text);
           }
         }
-
-        docsScanned++;
       }
 
       // Prune deleted files
@@ -241,6 +242,7 @@ export class DocDriftStore {
     });
 
     upsertTransaction();
+    const docsScanned = toUpsert.length;
 
     const totalFacts = (
       this.db.prepare("SELECT COUNT(*) as c FROM facts").get() as { c: number }
@@ -441,14 +443,14 @@ export class DocDriftStore {
     }));
   }
 
-  public checkDoc(filePathInput: string): {
+  public async checkDoc(filePathInput: string): Promise<{
     targetDoc: string;
     extractedFactsCount: number;
     contradictions: Contradiction[];
     impactedDocs: string[];
-  } {
+  }> {
     // Re-scan incrementally so latest edits are picked up in milliseconds
-    this.scan();
+    await this.scan();
 
     const normalizedTarget = path.isAbsolute(filePathInput)
       ? path.relative(this.rootPath, filePathInput).replace(/\\/g, "/")

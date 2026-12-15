@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { unzipSync, strFromU8 } from "fflate";
+import { extractText } from "unpdf";
 import type { DocDriftConfig, DocLine, ParsedDoc } from "./types.js";
 
-const SUPPORTED_EXTENSIONS = new Set([".md", ".mdx", ".txt", ".docx", ".html", ".htm"]);
+const SUPPORTED_EXTENSIONS = new Set([".md", ".mdx", ".txt", ".docx", ".pdf", ".html", ".htm"]);
 
 const DEFAULT_IGNORE_DIRS = new Set([
   "node_modules",
@@ -225,11 +226,37 @@ export function parseDocxBuffer(buffer: Buffer): DocLine[] {
   return lines;
 }
 
-export function parseDocument(
+export async function parsePdfBuffer(buffer: Buffer): Promise<DocLine[]> {
+  const { text: pages } = await extractText(new Uint8Array(buffer), { mergePages: false });
+  const pageList = Array.isArray(pages) ? pages : [String(pages ?? "")];
+  const lines: DocLine[] = [];
+  let lineNum = 1;
+
+  for (let p = 0; p < pageList.length; p++) {
+    const pageText = pageList[p] ?? "";
+    const pageSection = `Page ${p + 1}`;
+    const rawLines = pageText
+      .split(/\r?\n|(?<=[.!?])\s+(?=[A-Z$0-9])/)
+      .map((s) => s.replace(/\s+/g, " ").trim())
+      .filter((s) => s.length > 0);
+
+    for (const text of rawLines) {
+      lines.push({
+        line: lineNum++,
+        section: pageSection,
+        text,
+      });
+    }
+  }
+
+  return lines;
+}
+
+export async function parseDocument(
   rootPath: string,
   absolutePath: string,
   config: DocDriftConfig,
-): ParsedDoc {
+): Promise<ParsedDoc> {
   const stat = fs.statSync(absolutePath);
   const relPath =
     path.resolve(rootPath) === path.resolve(absolutePath)
@@ -241,6 +268,9 @@ export function parseDocument(
   if (ext === ".docx") {
     const buf = fs.readFileSync(absolutePath);
     lines = parseDocxBuffer(buf);
+  } else if (ext === ".pdf") {
+    const buf = fs.readFileSync(absolutePath);
+    lines = await parsePdfBuffer(buf);
   } else if (ext === ".html" || ext === ".htm") {
     lines = parseHtml(fs.readFileSync(absolutePath, "utf8"));
   } else {

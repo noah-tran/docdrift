@@ -5,11 +5,11 @@ import path from "node:path";
 import test from "node:test";
 import { zipSync, strToU8 } from "fflate";
 import { DocDriftStore } from "../src/db.js";
-import { parseDocxBuffer } from "../src/parser.js";
+import { parseDocxBuffer, parsePdfBuffer } from "../src/parser.js";
 
 const EXAMPLES_DIR = path.resolve(import.meta.dirname, "../../examples/docs");
 
-test("scans examples/docs and detects all key cross-document contradictions", () => {
+test("scans examples/docs and detects all key cross-document contradictions", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "docdrift-test-"));
   for (const file of fs.readdirSync(EXAMPLES_DIR)) {
     fs.copyFileSync(path.join(EXAMPLES_DIR, file), path.join(tmpDir, file));
@@ -17,7 +17,7 @@ test("scans examples/docs and detects all key cross-document contradictions", ()
 
   const store = new DocDriftStore(tmpDir);
   try {
-    const summary = store.scan();
+    const summary = await store.scan();
 
     assert.equal(summary.docsScanned, 5);
     assert.ok(summary.factsExtracted >= 15, `expected >= 15 facts, got ${summary.factsExtracted}`);
@@ -68,12 +68,12 @@ test("scans examples/docs and detects all key cross-document contradictions", ()
     assert.ok(retention, "expected retention:audit_log contradiction");
 
     // Incremental re-scan skips unchanged files
-    const rescan = store.scan();
+    const rescan = await store.scan();
     assert.equal(rescan.docsScanned, 0);
     assert.equal(rescan.docsSkippedUnchanged, 5);
 
     // checkDoc on faq.md surfaces impacted docs
-    const faqCheck = store.checkDoc("faq.md");
+    const faqCheck = await store.checkDoc("faq.md");
     assert.equal(faqCheck.targetDoc, "faq.md");
     assert.ok(faqCheck.contradictions.length >= 4);
     assert.ok(faqCheck.impactedDocs.includes("pricing.md"));
@@ -87,7 +87,7 @@ test("scans examples/docs and detects all key cross-document contradictions", ()
   }
 });
 
-test("parses DOCX XML paragraphs and detects contradictions across .docx and .md", () => {
+test("parses DOCX XML paragraphs and detects contradictions across .docx and .md", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "docdrift-docx-"));
 
   // Build a minimal valid DOCX archive in memory
@@ -113,10 +113,62 @@ test("parses DOCX XML paragraphs and detects contradictions across .docx and .md
 
   const store = new DocDriftStore(tmpDir);
   try {
-    const summary = store.scan();
+    const summary = await store.scan();
     assert.equal(summary.docsScanned, 2);
     assert.equal(summary.contradictionsCount, 1);
     assert.equal(summary.contradictions[0].topicKey, "free_trial_duration");
+    assert.equal(summary.contradictions[0].canonicalSuggestion.filePath, "pricing.md");
+  } finally {
+    store.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+function buildMinimalPdf(text: string): Buffer {
+  const escaped = text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const stream = `BT\n/F1 12 Tf\n72 720 Td\n(${escaped}) Tj\nET\n`;
+  const objects = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+    `4 0 obj\n<< /Length ${Buffer.byteLength(stream, "utf8")} >>\nstream\n${stream}endstream\nendobj\n`,
+    "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [0];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(pdf, "utf8"));
+    pdf += obj;
+  }
+  const xrefPos = Buffer.byteLength(pdf, "utf8");
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+  return Buffer.from(pdf, "utf8");
+}
+
+test("parses PDF pages and detects contradictions across .pdf and .md", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "docdrift-pdf-"));
+  const pdfBuf = buildMinimalPdf("Pro plan pricing is $35/user/month billed monthly.");
+
+  const lines = await parsePdfBuffer(pdfBuf);
+  assert.ok(lines.length >= 1);
+  assert.equal(lines[0].section, "Page 1");
+
+  fs.writeFileSync(path.join(tmpDir, "sales-brochure.pdf"), pdfBuf);
+  fs.writeFileSync(
+    path.join(tmpDir, "pricing.md"),
+    "# Pricing\n\n## Pro Plan\n- Price: **$49/user/month**\n",
+  );
+
+  const store = new DocDriftStore(tmpDir);
+  try {
+    const summary = await store.scan();
+    assert.equal(summary.docsScanned, 2);
+    assert.equal(summary.contradictionsCount, 1);
+    assert.equal(summary.contradictions[0].topicKey, "pricing:pro:month");
     assert.equal(summary.contradictions[0].canonicalSuggestion.filePath, "pricing.md");
   } finally {
     store.close();
